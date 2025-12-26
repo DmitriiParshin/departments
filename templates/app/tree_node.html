@@ -1,0 +1,55 @@
+<div class="department-node mt-3">
+    <!-- Карточка подразделения -->
+    <div class="d-flex justify-content-between align-items-center p-2 bg-light rounded">
+        <div>
+            <h5 class="mb-1">{{ node.name }}</h5>
+            <span class="badge bg-secondary">Прямых сотрудников: {{ node.direct_employees_count }}</span>
+            <span class="badge bg-info">Всего в иерархии: {{ node.total_employees_count }}</span>
+        </div>
+        
+        <div class="d-flex flex-wrap gap-2 mt-2">
+            <!-- Кнопка для сотрудников -->
+            <button class="btn btn-outline-primary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#employees-{{ node.id }}">
+                Показать/скрыть сотрудников
+            </button>
+
+            <!-- Кнопка для отделов -->
+            {% if node.has_children %}
+            <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#children-{{ node.id }}">
+                Показать/скрыть отделы
+            </button>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Сотрудники -->
+    <div class="collapse mt-2" id="employees-{{ node.id }}">
+        <div class="card card-body">
+            {% if node.employees %}
+            <div class="list-group">
+                {% for employee in node.employees %}
+                <div class="list-group-item">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="mb-1">{{ employee.full_name }}</h6>
+                            <p class="mb-1 text-muted">{{ employee.position }}, {{ employee.hire_date|date:"d.m.Y" }}, {{ employee.salary }} руб.</p>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-muted">Нет сотрудников</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Вложенные подразделения -->
+    <div class="collapse mt-3" id="children-{{ node.id }}">
+        <div class="ms-4 border-start ps-3">
+            {% for child in node.children %}
+                {% include "app/tree_node.html" with node=child level=level|add:1 %}
+            {% endfor %}
+        </div>
+    </div>
+</div>
